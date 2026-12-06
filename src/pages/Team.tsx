@@ -1,3 +1,5 @@
+import ClubHeading from '../components/ui/ClubHeading';
+import PhotoGallery from '../components/ui/PhotoGallery';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { CLUB_DATA } from '../data/clubData';
@@ -23,10 +25,8 @@ export default function Team() {
   return (
     <div className="bg-navy-dark">
       <div className="section-container max-w-6xl">
-        <div className="mb-6 space-y-3">
-          <p className="text-sm font-bold text-accent">Saison {season.replace('-', '–')}</p>
-          <h1 className="text-fluid-h1">Les équipes du <span className="text-accent">Futsal Drancy</span></h1>
-        </div>
+        <ClubHeading label={`Saison ${season.replace('-', '–')}`}
+          title={<>Les équipes du <span className="text-accent">Futsal Drancy</span></>} />
 
         <div role="group" aria-label="Sections du club" className="mb-8 flex flex-wrap gap-1 border-b border-white/20 sm:gap-4">
           {sections.map(({ id, label }) => (
@@ -72,14 +72,7 @@ export default function Team() {
               {activeSection === 'garcons' && (
                 <section className="youth-gallery">
                   <h3>Les jeunes <span className="text-accent">sur le parquet</span></h3>
-                  <div>
-                    {youthPhotos.map(({ name, photo, caption, position }) => (
-                      <figure key={name}>
-                        <div><img {...photo} loading="lazy" decoding="async" style={{ objectPosition: position }} /></div>
-                        <figcaption><strong>{name}</strong>{caption}</figcaption>
-                      </figure>
-                    ))}
-                  </div>
+                  <PhotoGallery shots={youthPhotos} />
                 </section>
               )}
             </>

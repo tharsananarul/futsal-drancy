@@ -1,3 +1,4 @@
+import ClubHeading from '../components/ui/ClubHeading';
 import { useRef, useState, type FormEvent } from 'react';
 import { Mail, Phone, MapPin, Send, Instagram, Facebook, AlertCircle, Loader2 } from 'lucide-react';
 
@@ -74,17 +75,12 @@ export default function Contact() {
 
       <div className="section-container relative z-10">
         {/* Header */}
-        <div
-          className="text-center space-y-3 mb-12 mx-auto max-w-2xl"
-        >
-          <h1 className="text-fluid-h1 text-white font-display font-black uppercase tracking-tight">
-            Contacter <span className="text-accent">le club</span>
-          </h1>
-          <p className="text-gray-400 text-fluid-body max-w-md mx-auto font-medium">
+        <ClubHeading label="Vie du club" title={<>Contacter <span className="text-accent">le club</span></>}>
+          <p className="font-medium">
             Pour une question sur les entraînements, les inscriptions ou la vie du club, écrivez-nous.
           </p>
           <Link to="/registration" className="btn-accent lift-button mt-3 inline-flex">S’inscrire au club</Link>
-        </div>
+        </ClubHeading>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 max-w-5xl mx-auto">
           {/* Info Side */}

@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X, ShoppingBag } from 'lucide-react';
@@ -27,6 +28,10 @@ export default function Navbar() {
   const groupButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+
+  const reduced = useReducedMotion();
+  const indicator = <motion.span aria-hidden="true" className="nav-indicator" layoutId="active-link"
+    transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }} />;
 
   function closeMenus() {
     setIsOpen(false);
@@ -105,13 +110,14 @@ export default function Navbar() {
                 data-current={link.children.some(child => child.path === currentPath)}
                 className="nav-item" onClick={() => setOpenGroup(group => group === link.name ? undefined : link.name)}>
                 {link.name} <ChevronDown size={16} aria-hidden="true" className="nav-chevron" />
+                {link.children.some(child => child.path === currentPath) && indicator}
               </button>
               <div id={`nav-group-${index}`} hidden={openGroup !== link.name}
                 className="nav-panel absolute right-0 top-full mt-2 min-w-52">
                 {link.children.map(child => <NavLink key={child.path} to={child.path} end onClick={closeMenus} className="nav-subitem">{child.name}</NavLink>)}
               </div>
             </div>
-          ) : <NavLink key={link.path} to={link.path} end className="nav-item">{link.name}</NavLink>)}
+          ) : <NavLink key={link.path} to={link.path} end className="nav-item">{link.name}{link.path === currentPath && indicator}</NavLink>)}
           <NavLink to="/registration" className="nav-join">S’inscrire <span aria-hidden="true">↗</span></NavLink>
         </div>
 

@@ -1,3 +1,4 @@
+import ClubHeading from '../components/ui/ClubHeading';
 import { CLUB_DATA } from '../data/clubData';
 
 const groups = [
@@ -48,7 +49,7 @@ export function StaffDirectory() {
 export default function Organigramme() {
   return (
     <article className="section-container">
-      <h1>Organigramme <span className="text-accent">du club</span></h1>
+      <ClubHeading label="Notre collectif" title={<>Organigramme <span className="text-accent">du club</span></>} />
       <StaffDirectory />
     </article>
   );

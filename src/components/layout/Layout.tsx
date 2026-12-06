@@ -18,7 +18,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       <DesktopScroll />
       <Navbar />
       <div className="relative flex grow flex-col">
-        <main id="contenu" className="grow scroll-mt-[var(--header-height)]" tabIndex={-1}><motion.div key={pathname} initial={reduced ? false : { opacity: 0.9 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>{children}</motion.div></main>
+        <main id="contenu" className="grow scroll-mt-[var(--header-height)]" tabIndex={-1}>
+          <motion.div key={pathname} initial={reduced ? false : { opacity: 0.55 }}
+            animate={{ opacity: 1 }} transition={{ duration: 0.28, ease: 'easeOut' }}>
+            {children}
+          </motion.div>
+        </main>
         <Footer openCookieSettings={() => setSettingsOpen(true)} />
       </div>
       <CookieConsent settingsOpen={settingsOpen} closeSettings={() => setSettingsOpen(false)} />

@@ -1,3 +1,4 @@
+import ClubHeading from '../components/ui/ClubHeading';
 import FeaturedEvent from '../components/home/FeaturedEvent';
 import { Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -23,17 +24,12 @@ export default function NewsPage() {
 
       <div className="section-container relative z-10">
         {/* Header */}
-        <div
-          className="text-center space-y-3 mb-12 mx-auto max-w-2xl"
-        >
-          <h1 className="text-fluid-h1 text-white font-display font-black uppercase tracking-tight">
-            Les <span className="text-accent">actualités</span> du club
-          </h1>
-          <p className="text-gray-400 text-fluid-body max-w-md mx-auto font-medium">
+        <ClubHeading label="Le journal" title={<>Les <span className="text-accent">actualités</span> du club</>}>
+          <p className="font-medium">
             Les nouvelles du club, les tournois et les informations pratiques.
           </p>
           <Link to="/calendar" className="btn-outline lift-button mt-2 inline-flex">Prochains matchs et résultats</Link>
-        </div>
+        </ClubHeading>
 
         {/* News Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-5xl mx-auto gap-5 md:gap-6">

@@ -34,6 +34,7 @@ export default function Histoire() {
       <header className="bg-primary">
         <div className="section-container history-intro">
           <div>
+            <p className="sports-kicker mb-3">Depuis 2003</p>
             <h1>Histoire <span className="text-accent">du club</span></h1>
             <p className="mt-4 max-w-[46ch]">
               Fondé en 2003–2004 avec une quinzaine de licenciés, le Futsal Drancy grandit en ouvrant ses premières catégories jeunes, sa section féminine puis son école de futsal.

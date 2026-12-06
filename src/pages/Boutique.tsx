@@ -1,3 +1,4 @@
+import ClubHeading from '../components/ui/ClubHeading';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { ShoppingBag, X, Plus, Minus, Trash2, CheckCircle2, Loader2 } from 'lucide-react';
 import { CLUB_DATA } from '../data/clubData';
@@ -233,16 +234,11 @@ export default function Boutique() {
     <div className="relative min-h-screen overflow-hidden bg-navy-dark">
 
       <div className="section-container relative">
-        <div
-          className="text-center space-y-3 mb-12 mx-auto max-w-2xl"
-        >
-          <h1 className="text-fluid-h1 text-white font-display font-black uppercase tracking-tight">
-            Boutique <span className="text-accent">du club</span>
-          </h1>
-          <p className="text-gray-400 text-fluid-body max-w-md mx-auto font-medium">
+        <ClubHeading label="Couleurs du club" title={<>Boutique <span className="text-accent">du club</span></>}>
+          <p className="font-medium">
             Réservez vos tenues et accessoires, puis retirez-les au gymnase.
           </p>
-        </div>
+        </ClubHeading>
 
         <div className="mb-6 flex justify-end">
           <button

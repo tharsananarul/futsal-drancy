@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./club.css";
 
 @font-face {
   font-family: 'Inter';
@@ -60,11 +61,11 @@
     --type-body: clamp(0.9rem, 0.86rem + 0.2vw, 1rem);
     --section-gutter: clamp(1rem, 0.45rem + 2.7vw, 3rem);
     --section-space: clamp(1.85rem, 0.95rem + 4.1vw, 5rem);
-    --header-height: 4.75rem;
+    --header-height: 4.25rem;
   }
 
   @media (min-width: 64rem) {
-    :root { --header-height: clamp(5.5rem, 7vw, 6.5rem); }
+    :root { --header-height: clamp(4.75rem, 6vw, 5.5rem); }
   }
 
   body {
@@ -202,20 +203,15 @@
 
 @layer components {
   .club-header {
-    padding: .6rem clamp(.6rem, 2vw, 2rem);
-    background: linear-gradient(var(--color-navy-dark), transparent);
-    pointer-events: none;
+    background: rgb(6 21 42 / 96%);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 1px #ffffff21, 0 6px 26px #030e2026;
   }
   .nav-inner {
-    @apply relative mx-auto flex max-w-[88rem] items-center justify-between gap-2;
-    pointer-events: auto;
-    min-height: calc(var(--header-height) - 1.2rem);
-    padding-inline: clamp(.65rem, 2vw, 1.8rem);
-    background: linear-gradient(115deg, rgb(22 55 93 / 94%), rgb(8 25 49 / 92%));
-    backdrop-filter: blur(18px);
-    border: 1px solid #ffffff29;
-    border-radius: 2.5rem;
-    box-shadow: inset 0 1px #ffffff09, 0 9px 28px #030e2038;
+    @apply relative mx-auto flex items-center justify-between gap-2;
+    min-height: var(--header-height);
+    max-width: 108rem;
+    padding-inline: clamp(1rem, 4.5vw, 6rem);
   }
   .nav-join {
     display: flex;
@@ -226,8 +222,8 @@
     padding: .5rem 1.15rem;
     color: var(--color-navy-dark);
     background: var(--color-accent);
-    border-radius: .8rem;
-    font-size: .8rem;
+    border-radius: 2rem;
+    font-size: .875rem;
     font-weight: 800;
     white-space: nowrap;
   }
@@ -237,7 +233,7 @@
   .mobile-join img { position: absolute; left: .85rem; bottom: 0; width: 2.5rem; }
   .nav-inner .nav-control { border-radius: 2rem; }
   @media (min-width: 64rem) {
-    .nav-inner { border-radius: 1.3rem; }
+
     .nav-desktop { margin-inline: auto 0; }
   }
 
@@ -260,7 +256,7 @@
   @media (min-width: 64rem) {
     .nav-brand { gap: 1rem; }
     .nav-crest {
-      width: calc(var(--header-height) - 2.2rem);
+      width: calc(var(--header-height) - 1.55rem);
       filter: drop-shadow(0 .2rem .55rem rgb(0 0 0 / 35%));
     }
   }
@@ -272,7 +268,7 @@
 
   .nav-mobile {
     position: absolute;
-    inset: calc(100% + .375rem) 0 auto;
+    inset: calc(100% + .375rem) .65rem auto;
     max-height: calc(100dvh - var(--header-height) - 1.5rem - env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -307,10 +303,10 @@
     @apply bg-blue-surface text-accent;
   }
 
-  .nav-item:is([data-current='true'], [aria-current='page'])::after {
-    content: '';
+  .nav-item:is([data-current='true'], [aria-current='page']) { color: var(--color-accent); }
+  .nav-indicator {
     position: absolute;
-    inset: auto .625rem .3rem;
+    inset: auto .625rem .15rem;
     height: 2px;
     border-radius: 2px;
     background: var(--color-accent);
@@ -324,68 +320,6 @@
 
   [aria-expanded='true'] > .nav-chevron {
     transform: rotate(180deg);
-  }
-
-  .hero { text-align: center; background: var(--color-navy-dark); }
-  .hero-scene {
-    position: relative;
-    isolation: isolate;
-    width: min(100%, 100rem, max(52rem, 145svh));
-    container-type: inline-size;
-    margin: auto;
-    overflow: hidden;
-  }
-  .hero-photo {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1.82;
-    object-fit: cover;
-    object-position: center 78%;
-    mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent),
-      linear-gradient(black 43%, rgba(0,0,0,.62) 61%, rgba(0,0,0,.12) 81%, transparent 100%);
-    mask-composite: intersect;
-  }
-  .hero-identity {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    margin-top: -22%;
-    padding: 0 1rem clamp(2rem, 3vw, 3rem);
-    text-shadow: 0 .04em .15em #041024, 0 3px 24px #041024;
-  }
-  .hero-heading {
-    font: 700 clamp(2.4rem, 9cqw, 8rem)/1.12 var(--font-display);
-    letter-spacing: -.035em;
-    color: white;
-  }
-  .hero-heading span { color: var(--color-accent); display: inline-block; }
-  .hero-motto {
-    margin-top: clamp(.5rem, 1vw, .85rem);
-    font: 600 clamp(.91rem, 2cqw, 1.8rem)/1.35 var(--font-sans);
-    color: white;
-    text-shadow: 0 1px 5px #00112a, 0 2px 15px #00112a;
-  }
-  .hero-season, .sports-kicker {
-    color: var(--color-accent);
-    font: 700 .77rem/1.45 var(--font-sans);
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
-  .hero-season {
-    margin-top: clamp(.8rem, 1.3vw, 1.2rem);
-    padding: .45rem 1.25rem;
-    color: var(--color-navy-dark);
-    background: var(--color-accent);
-    text-shadow: none;
-    letter-spacing: .16em;
-  }
-  @media (max-width: 42rem) {
-    .hero-photo { aspect-ratio: 1.6; object-position: center; }
-    .hero-identity { margin-top: -20%; }
-    .hero-heading { font-size: 12vw; }
-    .hero-motto { font-size: clamp(.88rem, 4vw, 1.25rem); }
-    .hero-season { font-size: .68rem; }
   }
 
   .news-layout { display: grid; gap: 2rem; }
@@ -487,7 +421,7 @@
   .senior-feature h3 span { color: var(--color-accent); }
   .youth-gallery { margin-top: 2.5rem; }
   .youth-gallery > div { display: grid; gap: 1.2rem; }
-  .youth-gallery figure > div { border-radius: .85rem; overflow: hidden; background: var(--color-primary); }
+
   .youth-gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
   .youth-gallery figure:nth-child(2) img { aspect-ratio: 16/9; }
   .youth-gallery figcaption { display: flex; align-items: baseline; gap: .7rem; padding-block: .7rem; font-size: .85rem; }
@@ -497,7 +431,7 @@
     .values-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .senior-feature { grid-template-columns: 1.5fr 1fr; }
     .youth-gallery > div { grid-template-columns: 1fr 1.65fr 1fr; }
-    .youth-gallery figure > div { height: clamp(12rem, 21vw, 18rem); }
+
     .youth-gallery img { height: 100%; }
     .youth-gallery figcaption { flex-wrap: wrap; gap: .15rem .7rem; }
   }
@@ -630,11 +564,6 @@
   .nav-brand-text, .nav-item, .nav-control { transition: color 190ms ease, background-color 190ms ease; }
   .nav-chevron { transition: transform 190ms ease; }
   .nav-panel:not([hidden]) { animation: menu-enter 180ms ease-out; }
-  @keyframes team-arrival { from { scale: 1.055; opacity: .65; } }
-  @keyframes title-arrival { from { opacity: .45; translate: 0 .18em; letter-spacing: .005em; } }
-  .hero-photo { animation: team-arrival 1.15s ease-out backwards; }
-  .hero-heading { animation: title-arrival .72s cubic-bezier(.2,.8,.2,1) backwards; }
-  .hero-season { animation: text-enter .42s ease-out .32s backwards; }
   .nav-join, .nav-join span, .mascot-return img, .staff-group li, .fixture, .youth-gallery img {
     transition: transform .26s ease-out, background-color .2s, border-color .2s;
   }
@@ -646,7 +575,6 @@
     .youth-gallery figure:hover img { transform: scale(1.025); }
     .standings tbody tr:hover { background-color: #245078; }
   }
-  .hero-motto { animation: text-enter 400ms ease-out 150ms backwards; }
   #contenu h1:not(.hero-heading), .team-panel { animation: text-enter 320ms ease-out backwards; }
 
   .lift-button {

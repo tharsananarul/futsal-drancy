@@ -51,7 +51,7 @@ function renderHead(pathname: string, isBuild: boolean) {
 }
 
 function heroPreload(base: string) {
-  return `<link rel="preload" as="image" imagesrcset="${base}images/futsal-drancy-840.webp 840w, ${base}images/futsal-drancy-1440.webp 1440w, ${base}images/futsal-drancy-2400.webp 2400w" imagesizes="(min-width: 100rem) 100rem, 100vw" fetchpriority="high">`;
+  return `<link rel="preload" as="image" imagesrcset="${base}images/futsal-drancy-840.webp 840w, ${base}images/futsal-drancy-1440.webp 1440w, ${base}images/futsal-drancy-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">`;
 }
 
 function staticPages(): Plugin {

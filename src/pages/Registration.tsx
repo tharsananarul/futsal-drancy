@@ -1,3 +1,4 @@
+import ClubHeading from '../components/ui/ClubHeading';
 import { Link } from 'react-router-dom';
 import { Mail, CheckCircle2, UserPlus, HeartHandshake } from 'lucide-react';
 
@@ -7,16 +8,11 @@ export default function Registration() {
 
       <div className="section-container relative z-10">
         {/* Header */}
-        <div
-          className="text-center space-y-3 mb-12 mx-auto max-w-2xl"
-        >
-          <h1 className="text-fluid-h1 text-white font-display font-black uppercase tracking-tight">
-            INSCRIPTION & <span className="text-accent">TARIFS.</span>
-          </h1>
-          <p className="text-gray-400 text-fluid-body max-w-md mx-auto font-medium">
+        <ClubHeading label="Rejoindre le club" title={<>Inscription et <span className="text-accent">tarifs</span></>}>
+          <p className="font-medium">
             Rejoignez le Futsal Drancy. Suivez le guide ci-dessous pour valider votre licence.
           </p>
-        </div>
+        </ClubHeading>
 
         {/* Timeline Process */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
