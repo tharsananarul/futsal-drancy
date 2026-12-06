@@ -1,65 +1,84 @@
-import { motion } from 'motion/react';
-import { CLUB_DATA } from '../../data/clubData';
-import { List, Calendar as CalendarIcon } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { clubAffiliation, federationCompetitions } from '../../data/competitions';
+import { fixtures, snapshotDate, standings, standingsSource, teamSource } from '../../data/seniorsR3';
+import { getAssetPath } from '../../utils/assets';
 
-export default function CalendarSection() {
-  const { calendar } = CLUB_DATA;
+export default function CalendarSection({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h2' }) {
+  const reduced = useReducedMotion();
+  const court = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const element = court.current;
+    if (!element || reduced) return;
+    let active = true;
+    let cancel: (() => void) | undefined;
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const { gsap } = await import('gsap');
+      if (!active) return;
+      const lines = element.querySelectorAll('path');
+      const ctx = gsap.context(() => {
+        gsap.fromTo(lines, { strokeDasharray: 1, strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: 0.85, stagger: 0.1, ease: 'power2.out' });
+      }, element);
+      cancel = () => ctx.revert();
+    });
+    observer.observe(element);
+    return () => { active = false; observer.disconnect(); cancel?.(); };
+  }, [reduced]);
 
   return (
-    <section className="bg-navy-dark py-16 md:py-20 border-b border-white/5 relative overflow-hidden">
-      <div className="section-container relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div className="space-y-3">
-            <div className="flex items-center space-x-3">
-              <List className="text-accent shrink-0" size={18} />
-              <span className="text-accent font-black tracking-[0.25em] uppercase text-fluid-badge">Calendrier de la Semaine</span>
-            </div>
-            <h2 className="text-fluid-h2 text-white font-display font-black uppercase tracking-tight">
-              Planning <span className="text-accent">Complet</span>
-            </h2>
+    <section id="rencontres" className="match-centre" aria-labelledby="match-heading">
+      <div className="section-container">
+        <header className="match-heading">
+          <div><p className="sports-kicker">Seniors masculins · Régional 3 · Poule B</p>
+            <Heading id="match-heading">Matchs <span>et résultats</span></Heading>
+            <p className="snapshot">Données SportCorico du {snapshotDate} · Hors direct</p>
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {calendar.map((cat, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.1, duration: 0.4 }}
-              className="space-y-4"
-            >
-              <div className="glass-card rounded-2xl p-4 flex items-center justify-between border border-white/10">
-                <span className="font-display font-bold text-sm uppercase tracking-wide text-white">{cat.category}</span>
-                <span className="text-[10px] bg-accent/15 text-accent font-black px-2.5 py-1 rounded-full uppercase border border-accent/20">
-                  {cat.matches.length} Matchs
-                </span>
-              </div>
-
-              <div className="space-y-3 overflow-x-auto">
-                {cat.matches.map((match, mIdx) => (
-                  <div 
-                    key={mIdx} 
-                    className="glass-card card-hover p-4 rounded-2xl border-l-4 border-l-accent border border-white/10 flex items-center justify-between group transition-all"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center space-x-2">
-                        <span className="text-[10px] font-bold text-accent uppercase">{match.date} • {match.time}</span>
-                        <span className="text-[8px] bg-white/10 px-2 py-0.5 rounded-full text-white/70 font-black uppercase">{match.type}</span>
-                      </div>
-                      <p className="text-xs md:text-sm font-display font-bold uppercase text-white group-hover:text-accent transition-colors">
-                        VS {match.opponent}
-                      </p>
-                    </div>
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-gray-400 shrink-0 ml-2">
-                      {match.location}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+          <div className="match-official">
+            <div className="mascot-stage">
+            <svg ref={court} viewBox="0 0 320 144" fill="none" aria-hidden="true">
+              <path pathLength="1" d="M6 6h308v132H6z M160 6v132" />
+              <path pathLength="1" d="M188 72a28 28 0 1 1-56 0 28 28 0 1 1 56 0 M6 30a42 42 0 0 1 0 84 M314 30a42 42 0 0 0 0 84" />
+            </svg>
+            <motion.img src={getAssetPath('images/mascotte-hyene.webp')} alt="La hyène du club avec son ballon"
+              width={480} height={719} initial={false} whileInView={reduced ? undefined : {rotate: [-4, 2, 0], y: [3,-4,0]}}
+              viewport={{once:true}} transition={{duration:.65}} />
+            </div>
+            <a className="official-link" href={federationCompetitions}>Matchs et classement FFF ↗</a>
+            <p className="source-note">Drancy Futsal · Club {clubAffiliation}</p>
+          </div>
+        </header>
+        <div className="match-grid">
+          <div className="fixtures">
+            {fixtures.map(match => (
+              <article className="fixture" key={match.title}>
+                <header><h3>{match.title}</h3><p>{match.date}</p></header>
+                <div className="fixture-teams">
+                  <div><img src={getAssetPath('assets/logos/drancy-futsal.png')} alt="" /><strong>Futsal Drancy 1</strong></div>
+                  <strong className="score">{match.value}</strong>
+                  <div><img src={getAssetPath('assets/logos/clubs/' + match.logo)} alt="" /><strong>{match.opponent}</strong></div>
+                </div>
+              </article>
+            ))}
+            <p className="source-note">Le score du 5 décembre à Rosny reste à confirmer. <a href={teamSource}>Calendrier SportCorico</a></p>
+            <a className="btn-accent inline-flex" href="https://paris-idf.fff.fr/competitions/">Compétitions de la Ligue Paris Île-de-France ↗</a>
+          </div>
+          <div className="standings">
+            <h3>Classement</h3>
+            <table><caption className="sr-only">Régional 3, poule B, relevé du {snapshotDate}</caption>
+              <thead><tr><th scope="col">Rang</th><th scope="col">Équipe</th><th scope="col">Pts</th><th scope="col"><abbr title="Matchs joués">MJ</abbr></th></tr></thead>
+              <tbody>{standings.map(([team, points, played], index) => (
+                <tr key={team} className={team === 'Futsal Drancy 1' ? 'our-team' : undefined}>
+                  <td>{index + 1}</td><th scope="row">{team}</th><td>{points}</td><td>{played}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+            <a href={federationCompetitions} className="official-link">Consulter le classement sur la FFF ↗</a>
+            <p className="source-note"><a href={standingsSource}>Source du classement · SportCorico</a></p>
+          </div>
         </div>
       </div>
     </section>

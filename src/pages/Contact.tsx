@@ -1,10 +1,16 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Phone, MapPin, Send, Instagram, Facebook, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { Mail, Phone, MapPin, Send, Instagram, Facebook, AlertCircle, Loader2 } from 'lucide-react';
 
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_CONTACT_ID || "xzbgrrpl";
+import { Link } from 'react-router-dom';
+import { fieldLimits, isEmail, submitForm } from '../utils/forms';
+import FormHoneypot from '../components/ui/FormHoneypot';
+import { CLUB_DATA } from '../data/clubData';
+
+const formId = import.meta.env.VITE_FORMSPREE_CONTACT_ID?.trim();
 
 export default function Contact() {
+  const { address, phone, email, socials } = CLUB_DATA.contact;
+  const pending = useRef(false);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -13,95 +19,82 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error' | 'email' | 'copy'>('idle');
 
-  const validate = () => {
+  const validate = (form: HTMLFormElement) => {
     const newErrors: Record<string, string> = {};
-    if (!formData.firstName.trim()) newErrors.firstName = 'Le prénom est requis';
-    if (!formData.lastName.trim()) newErrors.lastName = 'Le nom est requis';
+    if (!formData.firstName.trim() || formData.firstName.length > fieldLimits.name) newErrors.firstName = 'Le prénom est requis';
+    if (!formData.lastName.trim() || formData.lastName.length > fieldLimits.name) newErrors.lastName = 'Le nom est requis';
     if (!formData.email.trim()) {
       newErrors.email = "L'adresse e-mail est requise";
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    } else if (!isEmail(formData.email)) {
       newErrors.email = "L'adresse e-mail n'est pas valide";
     }
     if (!formData.message.trim()) newErrors.message = 'Le message est requis';
-    
+    else if (formData.message.length > fieldLimits.message) newErrors.message = 'Le message doit faire 3 000 caractères au maximum';
+
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const firstInvalid = Object.keys(newErrors)[0];
+    if (firstInvalid) (form.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
+    return !firstInvalid;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (pending.current || !validate(form)) return;
 
+    pending.current = true;
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
     try {
-      const response = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          name: `${formData.firstName} ${formData.lastName}`,
-          email: formData.email,
-          _replyto: formData.email,
-          _subject: `Message Contact Futsal Drancy de ${formData.firstName} ${formData.lastName}`,
-          to: "550738@lpiff.fr",
-          message: formData.message
-        })
+      const fields = {
+        name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
+        email: formData.email.trim(),
+        message: formData.message.trim(),
+      };
+      const result = await submitForm(formId, fields, form, {
+        address: email,
+        subject: 'Contact Futsal Drancy',
+        body: `${fields.name} — ${fields.email}\n\n${fields.message}`,
       });
-
-      if (response.ok) {
-        setSubmitStatus('success');
-        setFormData({ firstName: '', lastName: '', email: '', message: '' });
-      } else {
-        setSubmitStatus('error');
-      }
-    } catch (err) {
+      setSubmitStatus(result);
+      if (result === 'success') setFormData({ firstName: '', lastName: '', email: '', message: '' });
+    } catch {
       setSubmitStatus('error');
     } finally {
+      pending.current = false;
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="pt-28 lg:pt-36 pb-20 bg-navy-dark min-h-screen relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[140px] pointer-events-none" />
+    <div className="relative min-h-screen overflow-hidden bg-navy-dark">
 
       <div className="section-container relative z-10">
         {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+        <div
           className="text-center space-y-3 mb-12 mx-auto max-w-2xl"
         >
-          <div className="flex items-center justify-center space-x-3 mb-1">
-            <div className="w-10 h-[1px] bg-accent/40"></div>
-            <span className="text-accent font-black tracking-[0.25em] uppercase text-fluid-badge">Contact Officiel</span>
-            <div className="w-10 h-[1px] bg-accent/40"></div>
-          </div>
           <h1 className="text-fluid-h1 text-white font-display font-black uppercase tracking-tight">
-            CONTACTEZ <span className="text-accent">LE CLUB.</span>
+            Contacter <span className="text-accent">le club</span>
           </h1>
           <p className="text-gray-400 text-fluid-body max-w-md mx-auto font-medium">
-            Notre équipe administrative se tient à votre disposition pour toute information complémentaire.
+            Pour une question sur les entraînements, les inscriptions ou la vie du club, écrivez-nous.
           </p>
-        </motion.div>
+          <Link to="/registration" className="btn-accent lift-button mt-3 inline-flex">S’inscrire au club</Link>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 max-w-5xl mx-auto">
           {/* Info Side */}
           <div className="space-y-8">
             <div className="space-y-2">
-              <h2 className="text-xl md:text-3xl text-white font-display font-black uppercase tracking-wide">
+              <h2 className="text-fluid-h2">
                 Une question ? Écrivez-nous.
               </h2>
-              <p className="text-gray-300 text-xs md:text-sm leading-relaxed font-medium">
-                Notre secrétariat vous répondra dans un délai de 24h à 48h ouvrées.
+              <p className="text-fluid-body">
+                Vous pouvez aussi nous joindre aux coordonnées ci-dessous.
               </p>
             </div>
 
@@ -111,8 +104,8 @@ export default function Contact() {
                   <MapPin size={20} />
                 </div>
                 <div>
-                  <h4 className="text-white font-display font-bold uppercase text-xs">Gymnase & Siège</h4>
-                  <p className="text-gray-400 text-xs font-medium">Gymnase Joliot-Curie, 85 Rue Auguste Blanqui, 93700 Drancy</p>
+                  <h4 className="text-white font-display font-bold uppercase text-xs">Gymnase Joliot-Curie</h4>
+                  <p className="text-gray-400 text-xs font-medium">{address}</p>
                 </div>
               </div>
 
@@ -122,7 +115,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <h4 className="text-white font-display font-bold uppercase text-xs">Téléphone</h4>
-                  <p className="text-gray-400 text-xs font-medium">01 48 35 94 45</p>
+                  <p className="text-gray-400 text-xs font-medium"><a href={`tel:${phone.replaceAll(' ', '')}`} className="underline">{phone}</a></p>
                 </div>
               </div>
 
@@ -132,18 +125,18 @@ export default function Contact() {
                 </div>
                 <div>
                   <h4 className="text-white font-display font-bold uppercase text-xs">Adresse E-mail</h4>
-                  <p className="text-accent text-xs font-bold">550738@lpiff.fr</p>
+                  <p className="text-accent text-xs font-bold"><a href={`mailto:${email}`} className="underline">{email}</a></p>
                 </div>
               </div>
 
               {/* Golden Callout Box */}
               <div className="bg-accent text-navy-dark rounded-3xl p-5 md:p-6 shadow-xl space-y-1">
                 <span className="bg-navy-dark text-accent text-[8px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full">
-                  Accès Direct Gymnase
+                  Au gymnase
                 </span>
-                <h4 className="font-display font-black uppercase text-base leading-tight">Permanences & Réception des Matchs</h4>
+                <h4 className="font-display font-black uppercase text-base leading-tight">Entraînements et matchs</h4>
                 <p className="text-navy-dark/80 text-xs font-bold">
-                  Retrouvez notre staff lors des entraînements et matchs au Gymnase Joliot-Curie.
+                  Vous pouvez rencontrer l’équipe du club pendant les entraînements et les matchs.
                 </p>
               </div>
             </div>
@@ -151,73 +144,84 @@ export default function Contact() {
             <div className="pt-4">
               <h4 className="text-accent font-black uppercase text-[10px] tracking-widest mb-3">Réseaux Sociaux</h4>
               <div className="flex space-x-3">
-                <a href="https://www.instagram.com/futsal_drancy/?hl=fr" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-accent hover:text-navy-dark transition-all"><Instagram size={18} /></a>
-                <a href="https://www.facebook.com/FutsalDrancyOfficiel" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-accent hover:text-navy-dark transition-all"><Facebook size={18} /></a>
+                <a href={socials.instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-primary border border-blue-edge flex items-center justify-center text-white hover:bg-accent hover:text-navy-dark transition-all"><Instagram size={18} /></a>
+                <a href={socials.facebook} aria-label="Facebook" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-primary border border-blue-edge flex items-center justify-center text-white hover:bg-accent hover:text-navy-dark transition-all"><Facebook size={18} /></a>
               </div>
             </div>
           </div>
 
           {/* Form Side */}
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+          <div
+
+
             className="glass-card p-6 md:p-8 rounded-3xl border border-white/10 relative overflow-hidden"
           >
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <FormHoneypot />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-gray-400">Prénom</label>
-                  <input 
-                    type="text" 
+                  <label htmlFor="contact-firstName" className="text-[10px] font-black uppercase tracking-wider text-gray-400">Prénom</label>
+                  <input
+                    type="text"
+                    id="contact-firstName" name="firstName" required maxLength={fieldLimits.name} autoComplete="given-name" aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? "contact-firstName-error" : undefined}
                     value={formData.firstName}
                     onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                    className={`w-full bg-white/5 border ${errors.firstName ? 'border-red-500' : 'border-white/10'} rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-accent transition-colors`} 
+                    className={`w-full bg-navy-dark border ${errors.firstName ? 'border-red-500' : 'border-blue-edge'} rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-accent transition-colors`}
                   />
-                  {errors.firstName && <p className="text-red-400 text-[10px] font-bold">{errors.firstName}</p>}
+                  {errors.firstName && <p id="contact-firstName-error" className="text-red-400 text-[10px] font-bold">{errors.firstName}</p>}
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-gray-400">Nom</label>
-                  <input 
-                    type="text" 
+                  <label htmlFor="contact-lastName" className="text-[10px] font-black uppercase tracking-wider text-gray-400">Nom</label>
+                  <input
+                    type="text"
+                    id="contact-lastName" name="lastName" required maxLength={fieldLimits.name} autoComplete="family-name" aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? "contact-lastName-error" : undefined}
                     value={formData.lastName}
                     onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                    className={`w-full bg-white/5 border ${errors.lastName ? 'border-red-500' : 'border-white/10'} rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-accent transition-colors`} 
+                    className={`w-full bg-navy-dark border ${errors.lastName ? 'border-red-500' : 'border-blue-edge'} rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-accent transition-colors`}
                   />
-                  {errors.lastName && <p className="text-red-400 text-[10px] font-bold">{errors.lastName}</p>}
+                  {errors.lastName && <p id="contact-lastName-error" className="text-red-400 text-[10px] font-bold">{errors.lastName}</p>}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-black uppercase tracking-wider text-gray-400">E-mail</label>
-                <input 
-                  type="email" 
-                  value={formData.email}
+                <label htmlFor="contact-email" className="text-[10px] font-black uppercase tracking-wider text-gray-400">E-mail</label>
+                <input
+                  type="email"
+                  id="contact-email" name="email" required maxLength={fieldLimits.email} autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined}
+                    value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className={`w-full bg-white/5 border ${errors.email ? 'border-red-500' : 'border-white/10'} rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-accent transition-colors`} 
+                  className={`w-full bg-navy-dark border ${errors.email ? 'border-red-500' : 'border-blue-edge'} rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-accent transition-colors`}
                 />
-                {errors.email && <p className="text-red-400 text-[10px] font-bold">{errors.email}</p>}
+                {errors.email && <p id="contact-email-error" className="text-red-400 text-[10px] font-bold">{errors.email}</p>}
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-black uppercase tracking-wider text-gray-400">Message</label>
-                <textarea 
-                  rows={4} 
-                  value={formData.message}
+                <label htmlFor="contact-message" className="text-[10px] font-black uppercase tracking-wider text-gray-400">Message</label>
+                <textarea
+                  rows={4}
+                  id="contact-message" name="message" required maxLength={fieldLimits.message} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined}
+                    value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className={`w-full bg-white/5 border ${errors.message ? 'border-red-500' : 'border-white/10'} rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-accent resize-none transition-colors`}
+                  className={`w-full bg-navy-dark border ${errors.message ? 'border-red-500' : 'border-blue-edge'} rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-accent resize-none transition-colors`}
                 ></textarea>
-                {errors.message && <p className="text-red-400 text-[10px] font-bold">{errors.message}</p>}
+                {errors.message && <p id="contact-message-error" className="text-red-400 text-[10px] font-bold">{errors.message}</p>}
               </div>
 
               {submitStatus === 'error' && (
                 <div className="bg-red-500/10 border border-red-500/20 p-3 rounded-xl flex items-center space-x-2 text-red-400">
                   <AlertCircle size={16} />
-                  <span className="text-xs font-bold">Une erreur est survenue. Veuillez réessayer.</span>
+                  <span className="text-sm font-bold" role="alert">L’envoi a échoué. Réessayez ou écrivez à <a href={`mailto:${email}`} className="underline">{email}</a>.</span>
                 </div>
               )}
 
-              <button 
-                type="submit" 
+              <p className="text-sm text-gray-300">Vos coordonnées servent à répondre à votre demande.{' '}
+                <Link to="/confidentialite" className="text-accent underline">Politique de confidentialité</Link>
+              </p>
+              {submitStatus === 'success' && <p role="status" className="text-sm text-green-300 font-bold">Message envoyé au club.</p>}
+              {submitStatus === 'email' && <p role="status" className="text-sm">Envoyez le brouillon depuis votre messagerie pour transmettre votre message au club.</p>}
+              {submitStatus === 'copy' && <p role="status" className="text-sm">Votre message dépasse la taille d’un brouillon prérempli. Copiez le texte ci-dessus dans votre messagerie avant de l’envoyer.</p>}
+              <button
+                type="submit"
                 disabled={isSubmitting}
                 className="btn-accent w-full space-x-2 group disabled:opacity-50 cursor-pointer"
               >
@@ -228,50 +232,16 @@ export default function Contact() {
                   </>
                 ) : (
                   <>
-                    <span>Envoyer le Message</span>
-                    <Send size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                    <span>{formId ? "Envoyer le message" : "Ouvrir mon e-mail"}</span>
+                    <Send size={16} className="group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
               </button>
             </form>
-          </motion.div>
+          </div>
         </div>
       </div>
 
-      {/* Success Modal Overlay */}
-      <AnimatePresence>
-        {submitStatus === 'success' && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-navy-dark/90 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
-          >
-            <motion.div 
-              initial={{ scale: 0.9, y: 15 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 15 }}
-              className="bg-navy-dark border border-accent/20 p-8 rounded-3xl max-w-sm w-full text-center space-y-4 shadow-2xl relative"
-            >
-              <div className="w-14 h-14 bg-accent/10 text-accent rounded-2xl flex items-center justify-center mx-auto border border-accent/20">
-                <CheckCircle2 size={30} />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-xl text-white font-display font-black uppercase tracking-tight">Message Envoyé !</h3>
-                <p className="text-gray-400 text-xs font-medium leading-relaxed">
-                  Merci pour votre message. Notre secrétariat vous répondra sous 24h à 48h.
-                </p>
-              </div>
-              <button 
-                onClick={() => setSubmitStatus('idle')}
-                className="btn-accent w-full py-2.5 text-xs uppercase font-black"
-              >
-                Fermer
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

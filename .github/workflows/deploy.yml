@@ -34,8 +34,14 @@ jobs:
           node-version: 20
           cache: 'npm'
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+      - name: Vérifier les types
+        run: npm run lint
       - name: Build
+        env:
+          VITE_FORMSPREE_CONTACT_ID: ${{ vars.VITE_FORMSPREE_CONTACT_ID }}
+          VITE_FORMSPREE_SHOP_ID: ${{ vars.VITE_FORMSPREE_SHOP_ID }}
+          VITE_UMAMI_WEBSITE_ID: ${{ vars.VITE_UMAMI_WEBSITE_ID }}
         run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v4

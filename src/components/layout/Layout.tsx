@@ -1,64 +1,27 @@
-import { ReactNode, useState, useEffect } from 'react';
+import { type ReactNode, useState } from 'react';
+import DesktopScroll from './DesktopScroll';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import { getAssetPath } from '../../utils/assets';
-import { ArrowUp } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import CookieConsent from './CookieConsent';
+import { useLocation } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
 
-interface LayoutProps {
-  children: ReactNode;
-}
+export default function Layout({ children }: { children: ReactNode }) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
-export default function Layout({ children }: LayoutProps) {
-  const [showScrollTop, setShowScrollTop] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 300);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const { pathname } = useLocation();
+  const reduced = useReducedMotion();
 
   return (
-    <div className="flex flex-col min-h-screen overflow-x-hidden relative">
-      {/* Global Background Watermark */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden flex items-center justify-center opacity-[0.03]">
-        <img 
-          src={getAssetPath('assets/logos/drancy-futsal.png')} 
-          alt="" 
-          className="w-[100vw] h-[100vw] object-contain grayscale max-w-none"
-        />
+    <div className="flex flex-col min-h-screen overflow-x-clip relative">
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10001] focus:bg-navy-dark focus:p-3 focus:text-accent">Aller au contenu</a>
+      <DesktopScroll />
+      <Navbar />
+      <div className="relative flex grow flex-col">
+        <main id="contenu" className="grow scroll-mt-[var(--header-height)]" tabIndex={-1}><motion.div key={pathname} initial={reduced ? false : { opacity: 0.9 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>{children}</motion.div></main>
+        <Footer openCookieSettings={() => setSettingsOpen(true)} />
       </div>
-
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <Navbar />
-        <main className="flex-grow">
-          {children}
-        </main>
-        <Footer />
-      </div>
-
-      {/* Floating Scroll to Top Button */}
-      <AnimatePresence>
-        {showScrollTop && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            onClick={scrollToTop}
-            className="fixed bottom-6 right-6 z-[9999] w-10 h-10 md:w-12 md:h-12 rounded-full bg-navy-dark/80 backdrop-blur-md border border-accent/20 text-accent hover:bg-accent hover:text-navy-dark hover:border-accent shadow-[0_10px_30px_rgba(245,185,9,0.2)] flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95"
-            aria-label="Retour en haut"
-          >
-            <ArrowUp size={18} className="md:w-5 md:h-5" />
-          </motion.button>
-        )}
-      </AnimatePresence>
+      <CookieConsent settingsOpen={settingsOpen} closeSettings={() => setSettingsOpen(false)} />
     </div>
   );
 }
-

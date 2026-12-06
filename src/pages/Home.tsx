@@ -1,49 +1,37 @@
+import { useEffect, useRef } from 'react';
+import { inView } from 'motion';
+import { animate } from 'motion/mini';
+import { useReducedMotion } from 'motion/react';
 import Hero from '../components/home/Hero';
-import ResultsSection from '../components/home/ResultsSection';
-import UpcomingMatchesSection from '../components/home/UpcomingMatchesSection';
 import CalendarSection from '../components/home/CalendarSection';
 import LatestNews from '../components/home/LatestNews';
-import FeaturedEvent from '../components/home/FeaturedEvent';
 import RecruitmentSection from '../components/home/RecruitmentSection';
 import ClubInfoSection from '../components/home/ClubInfoSection';
-import StatsOverview from '../components/home/StatsOverview';
 import PartnersSection from '../components/home/PartnersSection';
-import { motion } from 'motion/react';
 
 export default function Home() {
+  const home = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced || !home.current) return;
+    const sections = home.current.querySelectorAll<HTMLElement>('.match-heading, .fixture, .standings, .news-story, .teams-photo, .values-grid article, .partner-logo');
+    return inView(sections, section => {
+      const entrance = animate(section, {
+        opacity: [0.65, 1], transform: ['translateY(22px)', 'translateY(0)'],
+      }, { duration: 0.55, ease: [0.2, 0.8, 0.2, 1] });
+      return () => entrance.complete();
+    });
+  }, [reduced]);
+
   return (
-    <div className="flex flex-col bg-navy-dark">
-      {/* 1. HERO + PRÉSENTATION RAPIDE */}
+    <div ref={home} className="home-sections flex flex-col bg-navy-dark">
       <Hero />
-      
-      {/* 2. RÉSULTATS RÉCENTS (SECTION PRIORITAIRE) */}
-      <ResultsSection />
-      
-      {/* 3. PROCHAINS MATCHS */}
-      <UpcomingMatchesSection />
-      
-      {/* 4. CALENDRIER COMPLET */}
       <CalendarSection />
-      
-      {/* 5. ACTUALITÉS */}
       <LatestNews />
-
-      {/* 5.5 ÉVÉNEMENT MARQUANT */}
-      <FeaturedEvent />
-      
-      {/* 6. RECRUTEMENT */}
       <RecruitmentSection />
-      
-      {/* 7. PRÉSENTATION DU CLUB (SECONDAIRE) */}
       <ClubInfoSection />
-
-      {/* 7.5 STATISTIQUES DU CLUB */}
-      <StatsOverview />
-      
-      {/* 8. PARTENAIRES */}
       <PartnersSection />
     </div>
   );
 }
-
-

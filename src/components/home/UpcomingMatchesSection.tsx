@@ -1,6 +1,5 @@
-import { motion } from 'motion/react';
 import { CLUB_DATA } from '../../data/clubData';
-import { Calendar, MapPin, Clock, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, Clock } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { ClubLogo } from '../ui/ClubLogo';
 
@@ -20,31 +19,25 @@ export default function UpcomingMatchesSection() {
               Prochains <span className="text-accent">Matchs</span>
             </h2>
           </div>
-          
-          <NavLink 
-            to="/calendar" 
-            className="group flex items-center space-x-4 bg-white/5 hover:bg-accent px-8 py-4 transition-all"
+
+          <NavLink
+            to="/calendar"
+            className="inline-flex items-center gap-2 text-sm text-accent underline"
           >
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white group-hover:text-navy-dark">Voir tout le calendrier</span>
-            <ArrowRight size={16} className="text-accent group-hover:text-navy-dark transition-transform group-hover:translate-x-2" />
+            Voir le calendrier
           </NavLink>
         </div>
 
         <div className="space-y-4">
           {upcomingMatches.map((match, index) => (
-            <motion.div
+            <div
               key={index}
-              initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)", x: -20 }}
-              whileInView={{ opacity: 1, clipPath: "inset(0 0% 0 0)", x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.12, duration: 0.7, ease: [0.33, 1, 0.68, 1] }}
-              whileHover={{ x: 6, transition: { duration: 0.25, ease: "easeOut" } }}
-              className="bg-white/5 border border-white/5 p-4 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 hover:bg-white/[0.08] hover:border-accent/20 hover:shadow-[4px_0_30px_rgba(245,185,9,0.05)] transition-colors duration-500 group"
+              className="bg-white/5 border border-white/5 p-4 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 hover:bg-white/[0.08] hover:border-accent/20 transition-colors duration-500 group"
             >
               <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12 text-center md:text-left flex-1">
                 <div className="flex flex-col">
                   <span className="text-accent font-black text-sm lg:text-base uppercase tracking-tighter">{match.team}</span>
-                  <span className="text-white/40 text-xs lg:text-sm font-bold uppercase tracking-widest">{match.context}</span>
+                  <span className="text-gray-300 text-xs lg:text-sm font-bold uppercase tracking-widest">{match.context}</span>
                 </div>
 
                 <div className="flex items-center gap-4 md:gap-8 flex-wrap justify-center md:justify-start">
@@ -77,7 +70,7 @@ export default function UpcomingMatchesSection() {
 
 
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
