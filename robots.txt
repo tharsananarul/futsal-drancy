@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hyenerzacademy.fr/sitemap.xml
